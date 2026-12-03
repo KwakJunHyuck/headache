@@ -431,7 +431,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ===== 노트 (시집) ===== */
 .nt-title{font-family:"Gowun Batang","Nanum Myeongjo",serif!important;font-weight:700!important;letter-spacing:-.02em}
-.nt-title::after{content:"✒"!important;-webkit-mask:none!important;mask:none!important;background:none!important;color:var(--accent);width:auto!important;height:auto!important;font-size:20px;vertical-align:4px!important}
+.party-heart{font-size:110px;line-height:1;text-align:center;animation:beat 1s ease-in-out 2}
+@keyframes beat{50%{transform:scale(1.15)}}
+.nt-title::after{content:"💌"!important;-webkit-mask:none!important;mask:none!important;background:none!important;color:var(--accent);width:auto!important;height:auto!important;font-size:20px;vertical-align:4px!important}
 .nt-filter{margin-bottom:12px}
 .nt-list{display:flex;flex-direction:column;gap:8px}
 .nt-card{font:inherit;width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:none;background:var(--soft);color:var(--ink);border-radius:18px;padding:12px 14px;cursor:pointer}
@@ -496,9 +498,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .book.big{width:96px;height:140px;margin:0 auto;border-radius:6px;justify-content:center}
 .book.big span{font-size:16px}
 .poem-line{font-family:"Gowun Batang",serif;font-size:14px;color:var(--ink);margin-top:2px}
-.poem-page{background:#FFFDF8;color:#3A2A26;border-radius:14px;min-height:260px;padding:22px;display:flex;flex-direction:row-reverse;justify-content:space-between;gap:14px;box-shadow:inset 0 0 0 1px #EFE3D6}
-.poem{writing-mode:vertical-rl;font-family:"Gowun Batang",serif;font-weight:700;font-size:20px;line-height:1.9;max-height:300px}
-.poem-src{writing-mode:vertical-rl;font-size:12px;color:#9E8B85;align-self:flex-end}
+.poem-page{background:#FFFDF8;color:#3A2A26;border-radius:14px;min-height:140px;padding:22px;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 0 0 1px #EFE3D6}
+.poem{font-family:"Gowun Batang",serif;font-weight:700;font-size:20px;line-height:1.7}
+.poem-src{font-size:12px;color:#9E8B85;margin-top:14px}
 .yr.dec{background:linear-gradient(160deg,var(--accent-soft),var(--card) 60%)}
 .stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .stamps span{aspect-ratio:1/1;max-width:100%;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -975,13 +977,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <section data-panel="note" hidden>
   <div class="app">
   <div class="page-head">
-    <div><h1 class="nt-title" id="nt-title">주희 시집 프로젝트</h1><div class="sub" id="nt-sub">한 편 한 편 써 내려가는 중</div></div>
+    <div><h1 class="nt-title" id="nt-title">주희 시집 프로젝트</h1><div class="sub" id="nt-sub">알아가는 사람들 기록</div></div>
   </div>
   <div class="seg" role="tablist" aria-label="노트 화면">
-    <button type="button" data-nsub="list">목차</button>
-    <button type="button" data-nsub="plan">낭독 일정</button>
-    <button type="button" data-nsub="look">작가 노트</button>
-    <button type="button" data-nsub="set">창작 원칙</button>
+    <button type="button" data-nsub="list">사람</button>
+    <button type="button" data-nsub="plan">약속</button>
+    <button type="button" data-nsub="look">돌아보기</button>
+    <button type="button" data-nsub="set">내 기준</button>
   </div>
   <div class="sub-panel" data-nsubpanel="list"><div id="nt-main"></div></div>
   <div class="sub-panel" data-nsubpanel="plan" hidden><div id="nt-plan" class="sub-panel"></div></div>
@@ -1076,7 +1078,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ▼ Firebase 설정: 콘솔에서 복사한 firebaseConfig 값을 null 대신 붙여 넣으세요. null이면 동기화 없이 이 기기에만 저장합니다. */
-const APP_VERSION = "2026.12.03-2";
+const APP_VERSION = "2026.12.03-3";
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAdpDPCS0AqXbDzkpWAdPj5Pb8rj7kJTu0",
   authDomain: "juhee-note.firebaseapp.com",
@@ -2773,12 +2775,12 @@ $("#p-photo").onclick=()=>$("#m-photo-in").click();
    노트: 소개팅 앱으로 알게 된 사람 정리 (본인 계정에만 저장·동기화)
    ========================================================= */
 const NOTE_K="note-v1";
-const STAGES=["대화 중","연락처 교환","첫 만남","만나는 중","썸","정리됨"];
-/* 화면에 보이는 이름 (시집 콘셉트). 바꾸려면 여기만 고치면 됨 */
-const NT={title:"주희 시집 프로젝트",sub:"한 편 한 편 써 내려가는 중",add:"＋ 새 시 쓰기",list:"목차",ended:"서랍 속 미발표작"};
-const STAGE_LABEL={"대화 중":"초고","연락처 교환":"습작","첫 만남":"낭독회","만나는 중":"퇴고 중","썸":"출간 준비","정리됨":"서랍 속 미발표작"};
+const STAGES=["대화 중","연락처 교환","첫 만남","만나는 중","썸","연애 중","정리됨"];
+/* 화면에 보이는 이름. 바꾸려면 여기만 고치면 됨 */
+const NT={title:"주희 시집 프로젝트",sub:"알아가는 사람들 기록",add:"＋ 새 사람",list:"알아가는 사람",ended:"정리한 사람"};
+const STAGE_LABEL={"연락처 교환":"번호 교환","만나는 중":"몇 번 만나는 중","정리됨":"정리함"};
 const sl=s=>STAGE_LABEL[s]||s;
-const APPS=["위피","글램","골드스푼","다이아매치","스카이피플","틴더","정오의데이트","아만다","결정사","지인 소개","기타"];
+const APPS=["은하수다방","위피","글램","골드스푼","다이아매치","스카이피플","틴더","정오의데이트","아만다","결정사","지인 소개","기타"];
 const EMOJIS=["☕","🍷","🎸","📚","🏃","🐶","🍜","🎮","✈️","💼","🌿","🍀","🌙","🍓","🐻","🌊"];
 const GREEN=["약속 잘 지킴","답장 성실","배려 깊음","대화가 편함","잘 들어 줌","유머 코드 맞음","자기 일 열심","가족·친구와 사이 좋음","매너 좋음"];
 const RED=["말 바꿈","약속 자주 미룸","무례한 농담","전 연인 험담","술 강요","질투·집착","대답 회피","연락 들쭉날쭉","선 넘는 스킨십·발언"];
@@ -2788,7 +2790,7 @@ const END_REASONS=["연락 템포","가치관 차이","끌림 부족","레드 �
 const CRIT_DEFAULT=[["가치관",3],["대화 템포",3],["매너",3],["유머",2],["외모 끌림",2],["생활 습관",2],["결혼관",2]];
 const Q_DEFAULT=["요즘 제일 재밌게 하는 일은 뭐예요?","주말엔 주로 뭐 하면서 쉬어요?","최근에 다녀온 여행지 중 좋았던 곳은?","일하면서 보람 있을 때는 언제예요?","좋아하는 음식이랑 못 먹는 음식은?","어릴 때 꿈은 뭐였어요?","스트레스 받으면 어떻게 풀어요?","친구들이 보는 나는 어떤 사람이에요?","요즘 빠져 있는 콘텐츠 있어요?","가족이랑은 자주 만나요?","올해 꼭 하고 싶은 거 있어요?","연애할 때 중요하게 생각하는 건?","반려동물 좋아해요?","혼자 있는 시간이 필요한 편이에요?","10년 뒤엔 어떻게 살고 싶어요?"];
 const NF=[
- ["기본",[["nick","시 제목 (별명, 화면 표시용)","text","예: 커피 향 나는 회계사"],["emoji","이모지","emoji"],["cover","표지 색","cover"],["name","실명","text"],["app","만난 앱","select",APPS],["appId","앱 닉네임·프로필 ID","text"],["matchDate","매칭일","date"],["firstMsg","먼저 연락한 사람","select",["나","상대"]],["birthYear","출생연도","num","1993"],["birthday","생일","text","예: 3월 14일"],["height","키 (cm)","num"],["body","체형·외모 메모","text"],["blood","혈액형","select",["A","B","O","AB"]],["mbti","MBTI","text"],["photoGap","프로필 사진과 실제","select",["거의 같음","실물이 나음","사진이 나음","많이 다름"]]]],
+ ["기본",[["nick","별명 (화면 표시용)","text","예: 커피 좋아하는 회계사"],["emoji","이모지","emoji"],["cover","카드 색","cover"],["name","실명","text"],["app","만난 앱","select",APPS],["appId","앱 닉네임·프로필 ID","text"],["matchDate","매칭일","date"],["firstMsg","먼저 연락한 사람","select",["나","상대"]],["birthYear","출생연도","num","1993"],["birthday","생일","text","예: 3월 14일"],["height","키 (cm)","num"],["body","체형·외모 메모","text"],["blood","혈액형","select",["A","B","O","AB"]],["mbti","MBTI","text"],["photoGap","프로필 사진과 실제","select",["거의 같음","실물이 나음","사진이 나음","많이 다름"]]]],
  ["연락처",[["phone","전화번호","tel"],["kakao","카카오톡 ID","text"],["insta","인스타그램","text"],["otherContact","기타 연락 수단","text"],["mainChannel","주로 쓰는 연락 수단","select",["앱 채팅","카톡","문자","전화","인스타 DM"]],["contactTime","연락 잦은 시간대","select",["아침","점심","저녁","밤늦게","불규칙"]],["replySpeed","답장 속도","select",["빠름","보통","느림","들쭉날쭉"]]]],
  ["일·학업",[["job","직업","text"],["company","회사·업종","text"],["position","직급·근무 형태","text","예: 대리, 교대근무, 재택"],["edu","학력·전공","text"],["workArea","출퇴근 지역","text"],["career","이직·커리어 계획","text"]]],
  ["사는 곳·생활",[["area","사는 동네","text"],["hometown","고향","text"],["living","거주 형태","select",["자취","가족과 함께","기숙사·사택","기타"]],["car","차","select",["있음","없음"]],["smoke","흡연","select",["안 함","전자담배","함","끊는 중"]],["drink","음주","select",["안 마심","가끔","자주"]],["drinkNote","주량·술자리 메모","text"],["exercise","운동","text"],["hobby","취미","text"],["weekend","주말 보내는 법","text"],["pet","반려동물","text"],["religion","종교","text"],["foodLike","좋아하는 음식","text"],["foodNo","못 먹는 음식·알레르기","text"]]],
@@ -2823,18 +2825,18 @@ const ensureFun=()=>{const s=note.settings;if(!Array.isArray(s.balance))s.balanc
 ensureFun();
 const coverOf=p=>p.cover||COVERS[(String(p.nick||p.name||"").length)%COVERS.length];
 
-/* 4. 편집자 코멘트 */
+/* 4. 한 줄 코멘트 */
 function editorNotes(p,pid){const out=[],ds=daysSince(p.lastContact),dates=dList(pid).filter(d=>d.date<=ymd(new Date())),ag=dates.filter(d=>d.again).map(d=>+d.again).reverse(),fl=p.flags||{},nd=nextDate(pid);
-  if(p.stage==="정리됨")return["서랍 속에 고이 넣어 둔 원고예요. 언젠가 좋은 퇴고 재료가 될 거예요."];
-  if(nd)out.push(`다음 낭독회가 ${dday(nd.date)===0?"오늘이에요":dday(nd.date)+"일 남았어요"}. 질문 카드를 미리 뽑아 두세요.`);
-  if(ag.length>=2){const a=ag[ag.length-1],b=ag[ag.length-2];if(a>b)out.push("낭독회를 할수록 별점이 오르고 있어요. 좋은 원고 같아요.");else if(a<b)out.push("별점이 조금 내려갔어요. 마음을 한번 들여다볼 때예요.")}
-  if(ds!=null&&ds>=7)out.push(`이 원고는 ${ds}일째 손을 안 댔네요.`);
-  if(!dates.length&&p.stage==="대화 중"&&daysSince(p.matchDate)>14)out.push("초고가 오래 머물러 있어요. 낭독회를 잡아 보거나 서랍에 넣을 때예요.");
-  if((fl.red||[]).length>=2)out.push(`빨간 펜 자국이 ${(fl.red||[]).length}개예요. 그냥 넘기지 마세요.`);
-  if((fl.green||[]).length>=4)out.push("편집자도 마음에 드는 원고예요.");
-  if(!out.length)out.push(dates.length?"차근차근 잘 써 내려가고 있어요.":"아직 첫 장이에요. 아는 것부터 조금씩 채워 보세요.");
+  if(p.stage==="정리됨")return["정리한 사람이에요. 다음 인연을 고를 때 좋은 참고가 될 거예요."];if(p.stage==="연애 중")out.push("연애 중이에요. 기념일과 기억할 것을 잘 챙겨 보세요.");
+  if(nd)out.push(`다음 만남이 ${dday(nd.date)===0?"오늘이에요":dday(nd.date)+"일 남았어요"}. 질문 카드를 미리 뽑아 두세요.`);
+  if(ag.length>=2){const a=ag[ag.length-1],b=ag[ag.length-2];if(a>b)out.push("만날수록 '또 보고 싶다' 점수가 오르고 있어요.");else if(a<b)out.push("'또 보고 싶다' 점수가 내려갔어요. 마음을 한번 들여다볼 때예요.")}
+  if(ds!=null&&ds>=7)out.push(`${ds}일째 연락이 없어요.`);
+  if(!dates.length&&p.stage==="대화 중"&&daysSince(p.matchDate)>14)out.push("대화만 오래 이어지고 있어요. 만남을 잡아 보거나 정리할 때예요.");
+  if((fl.red||[]).length>=2)out.push(`레드 플래그가 ${(fl.red||[]).length}개예요. 그냥 넘기지 마세요.`);
+  if((fl.green||[]).length>=4)out.push("그린 플래그가 많아요. 좋은 사람 같아요.");
+  if(!out.length)out.push(dates.length?"차근차근 알아가는 중이에요.":"아직 아는 게 적어요. 대화하면서 알게 된 걸 조금씩 채워 보세요.");
   return out.slice(0,2)}
-const editorCard=(p,pid)=>`<section class="panel editor"><div class="ed-h">✒ 편집자 메모</div>${editorNotes(p,pid).map(t=>`<div class="ed-l">${esc(t)}</div>`).join("")}</section>`;
+const editorCard=(p,pid)=>`<section class="panel editor"><div class="ed-h">💬 한 줄 코멘트</div>${editorNotes(p,pid).map(t=>`<div class="ed-l">${esc(t)}</div>`).join("")}</section>`;
 
 /* 6. 궁합 레시피 */
 function recipeHTML(p){const cs=note.settings.criteria,sc=p.scores||{};const parts=cs.filter(c=>sc[c.id]).map(c=>({n:c.name,v:c.w*sc[c.id]}));const tot=parts.reduce((a,b)=>a+b.v,0);
@@ -2844,7 +2846,7 @@ function recipeHTML(p){const cs=note.settings.criteria,sc=p.scores||{};const par
 
 /* 8. 질문 뽑기 */
 function drawQuestion(p,pid){const box=$("#np-qdraw");const left=note.settings.questions.filter(q=>!(p.asked||[]).includes(q.id));
-  if(!left.length){box.innerHTML=`<div class="qcard">질문을 다 해 봤어요! '창작 원칙'에서 새 질문을 더해 보세요.</div>`;return}
+  if(!left.length){box.innerHTML=`<div class="qcard">질문을 다 해 봤어요! '내 기준'에서 새 질문을 더해 보세요.</div>`;return}
   const q=left[Math.floor(Math.random()*left.length)];
   box.innerHTML=`<div class="qcard flip"><div class="qq">${esc(q.t)}</div><div class="actions" style="justify-content:center;margin-top:10px"><button type="button" class="btn small" id="qd-ok">물어봤어요</button><button type="button" class="btn ghost small" id="qd-next">다른 질문</button></div></div>`;
   $("#qd-ok").onclick=()=>{p.asked=[...new Set([...(p.asked||[]),q.id])];p.updatedAt=new Date().toISOString();note.people[pid]=p;if(saveNote()){renderPerson();toast("체크했어요")}};
@@ -2862,24 +2864,24 @@ function excitementChart(pid){const ds=dList(pid).filter(d=>d.again&&d.date<=ymd
 /* 10. 밸런스 게임 */
 function balanceHTML(p){const s=note.settings,my=s.myBal,their=p.bal||{};let both=0,same=0;s.balance.forEach(b=>{if(my[b.id]&&their[b.id]){both++;if(my[b.id]===their[b.id])same++}});
   return `<section class="panel"><div class="monthbar"><h2>밸런스 게임</h2>${both?`<span class="dd ${same/both>=0.6?"soon":""}">일치 ${Math.round(same/both*100)}%</span>`:""}</div>
-    <div class="fine" style="margin:-6px 0 8px">상대의 답을 눌러 주세요. 내 답은 '창작 원칙'에서 정해요.${Object.keys(my).length?"":" (아직 내 답이 없어요)"}</div>
+    <div class="fine" style="margin:-6px 0 8px">상대의 답을 눌러 주세요. 내 답은 '내 기준'에서 정해요.${Object.keys(my).length?"":" (아직 내 답이 없어요)"}</div>
     ${s.balance.map(b=>`<div class="bal"><button type="button" data-bal="${esc(b.id)}" data-v="A" aria-pressed="${their[b.id]==="A"}">${esc(b.a)}${my[b.id]==="A"?" <i>나</i>":""}</button><span>vs</span><button type="button" data-bal="${esc(b.id)}" data-v="B" aria-pressed="${their[b.id]==="B"}">${esc(b.b)}${my[b.id]==="B"?" <i>나</i>":""}</button></div>`).join("")}</section>`}
 function bindBalance(p,pid){document.querySelectorAll("#nt-main [data-bal]").forEach(b=>b.onclick=()=>{p.bal=p.bal||{};p.bal[b.dataset.bal]=p.bal[b.dataset.bal]===b.dataset.v?undefined:b.dataset.v;if(!p.bal[b.dataset.bal])delete p.bal[b.dataset.bal];p.updatedAt=new Date().toISOString();note.people[pid]=p;if(saveNote()){const y=window.scrollY;renderPerson();window.scrollTo(0,y)}})}
 
-/* 3. 출간 기념회 */
-function publishParty(p){$("#eggTitle").textContent="주희 시집, 드디어 출간!";$("#eggSub").textContent=`『${p.nick||p.name}』 출간을 축하해요. 좋은 이야기 많이 쓰세요.`;
-  $("#eggArt").innerHTML=`<div class="book big" style="background:${coverOf(p)}"><span>${esc(p.nick||p.name)}</span></div>`;$("#eggModal").hidden=false;if(!reduceMotion())confetti($("#eggModal .sheet"))}
+/* 3. 연애 시작 축하 */
+function publishParty(p){$("#eggTitle").textContent="연애 시작, 축하해요! 💕";$("#eggSub").textContent=`${p.nick||p.name}와(과) 예쁘게 만나요. 주희 시집 프로젝트 한 걸음 전진!`;
+  $("#eggArt").innerHTML=`<div class="party-heart" style="color:${coverOf(p)}">♥</div>`;$("#eggModal").hidden=false;if(!reduceMotion())confetti($("#eggModal .sheet"))}
 
 /* 7. 오늘의 운세 · 2. 책장 */
 function fortuneCard(){const t=ymd(new Date());const today=dList().filter(d=>d.date===t);if(!today.length)return"";const p=note.people[today[0].personId]||{};
-  const seed=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);return `<section class="panel fortune"><div class="ed-h">🔮 오늘의 낭독회 운세</div><div class="ed-l">${esc(FORTUNES[seed%FORTUNES.length])}</div>
+  const seed=[...t].reduce((a,c)=>a+c.charCodeAt(0),0);return `<section class="panel fortune"><div class="ed-h">🔮 오늘의 데이트 운세</div><div class="ed-l">${esc(FORTUNES[seed%FORTUNES.length])}</div>
   <div class="fine" style="margin:4px 0 0">${esc(pName(p))} · ${today[0].time?esc(today[0].time)+" · ":""}${esc(today[0].place||"")}</div></section>`}
 let ntShelf=(()=>{try{return localStorage.getItem("nt-shelf")==="1"}catch{return false}})();
 function shelfHTML(ps){return `<div class="shelf">${ps.map(p=>`<button type="button" class="book" data-p="${esc(p.id)}" style="background:${coverOf(p)}" aria-label="${esc(p.nick||p.name)}"><span>${esc(p.nick||p.name||"무제")}</span><em>${esc(sl(p.stage))}</em></button>`).join("")}</div>`}
 
 /* 1·5. 시집 펼쳐 보기 */
 let poemIdx=0;
-function poemReader(){const ps=dList().filter(d=>d.poem).reverse();if(!ps.length)return `<div class="empty">만남을 기록할 때 '오늘의 한 줄 시'를 남기면 여기서 시집처럼 넘겨 볼 수 있어요.</div>`;
+function poemReader(){const ps=dList().filter(d=>d.poem).reverse();if(!ps.length)return `<div class="empty">만남을 기록할 때 '오늘의 한 줄 일기'를 남기면 여기서 한 장씩 넘겨 볼 수 있어요.</div>`;
   poemIdx=Math.min(poemIdx,ps.length-1);const d=ps[poemIdx],p=note.people[d.personId]||{};
   return `<div class="poem-page"><div class="poem">${esc(d.poem)}</div><div class="poem-src">— ${esc(p.nick||p.name||"")} · ${kDot(d.date)}</div></div>
     <div class="actions" style="justify-content:space-between;margin-top:10px"><button type="button" class="btn ghost small" id="pm-prev" ${poemIdx===0?"disabled":""}>‹ 앞 장</button><span class="status">${poemIdx+1} / ${ps.length}</span><button type="button" class="btn ghost small" id="pm-next" ${poemIdx>=ps.length-1?"disabled":""}>다음 장 ›</button></div>`}
@@ -2890,11 +2892,11 @@ function yearReport(){const y=new Date().getFullYear()+"",ps=pList().filter(p=>(
   if(!ps.length&&!ds.length)return"";
   const pc={};ds.forEach(d=>pc[d.personId]=(pc[d.personId]||0)+1);const topP=Object.entries(pc).sort((a,b)=>b[1]-a[1])[0];
   const pl={};ds.filter(d=>d.place&&d.vibe).forEach(d=>{const o=pl[d.place]||(pl[d.place]={s:0,n:0});o.s+=+d.vibe;o.n++});const topPl=Object.entries(pl).sort((a,b)=>b[1].s/b[1].n-a[1].s/a[1].n)[0];
-  const cost=ds.reduce((s,d)=>s+(d.cost||0),0),pub=pList().filter(p=>p.stage==="만나는 중").length,poems=ds.filter(d=>d.poem).length,home=ds.filter(d=>d.safeHome).length;
+  const cost=ds.reduce((s,d)=>s+(d.cost||0),0),pub=pList().filter(p=>p.stage==="연애 중").length,poems=ds.filter(d=>d.poem).length,home=ds.filter(d=>d.safeHome).length;
   const dec=new Date().getMonth()===11;
   return `<section class="panel ${dec?"yr dec":"yr"}"><h2>${dec?"🎉 ":""}${y} ${dec?"연말 결산":"올해 결산"}</h2><div class="mr-grid">
-    <div class="stat"><div class="v">${ps.length}편</div><div class="k">새로 쓴 시</div></div><div class="stat"><div class="v">${ds.length}번</div><div class="k">낭독회</div></div>
-    <div class="stat"><div class="v">${poems}줄</div><div class="k">한 줄 시</div></div><div class="stat"><div class="v">${pub}편</div><div class="k">출간</div></div>
+    <div class="stat"><div class="v">${ps.length}명</div><div class="k">새로 알게 된 사람</div></div><div class="stat"><div class="v">${ds.length}번</div><div class="k">만남</div></div>
+    <div class="stat"><div class="v">${poems}개</div><div class="k">한 줄 일기</div></div><div class="stat"><div class="v">${pub}명</div><div class="k">연애 시작</div></div>
     <div class="stat"><div class="v">${home}개</div><div class="k">귀가 도장</div></div><div class="stat"><div class="v">${cost?won(cost):"0원"}</div><div class="k">데이트 비용</div></div></div>
     ${topP?`<div class="kv"><span>가장 많이 만난 사람</span><b>${esc(pName(note.people[topP[0]]))} · ${topP[1]}번</b></div>`:""}
     ${topPl?`<div class="kv"><span>분위기 최고 장소</span><b>${esc(topPl[0])} ${"★".repeat(Math.round(topPl[1].s/topPl[1].n))}</b></div>`:""}</section>`}
@@ -2938,13 +2940,13 @@ function renderNoteList(){
   const filters=["진행 중",...STAGES,"전체"];
   let ps=all.filter(p=>ntFilter==="전체"||(ntFilter==="진행 중"?p.stage!=="정리됨":p.stage===ntFilter));
   ps.sort((a,b)=>{const na=nextDate(a.id),nb=nextDate(b.id);if(na&&!nb)return-1;if(nb&&!na)return 1;if(na&&nb)return na.date<nb.date?-1:1;return (b.updatedAt||"")>(a.updatedAt||"")?1:-1});
-  box.innerHTML=fortuneCard()+`<section class="panel"><div class="monthbar"><h2>${NT.list}</h2><div class="actions"><button type="button" class="btn ghost small" id="nt-shelf" aria-pressed="${ntShelf}">${ntShelf?"목록으로":"책장으로"}</button><button type="button" class="btn small" id="nt-add">${NT.add}</button></div></div>
+  box.innerHTML=fortuneCard()+`<section class="panel"><div class="monthbar"><h2>${NT.list}</h2><div class="actions"><button type="button" class="btn ghost small" id="nt-shelf" aria-pressed="${ntShelf}">${ntShelf?"목록으로":"한눈에 보기"}</button><button type="button" class="btn small" id="nt-add">${NT.add}</button></div></div>
     <div class="chips nt-filter">${filters.map(f=>`<button type="button" class="chip" data-f="${f}" aria-pressed="${ntFilter===f}">${sl(f)}${f!=="전체"&&f!=="진행 중"?` ${all.filter(p=>p.stage===f).length||""}`:""}</button>`).join("")}</div>
     <div class="nt-list">${ps.length&&ntShelf?shelfHTML(ps):ps.length?ps.map(p=>{const nd=nextDate(p.id),ds=daysSince(p.lastContact),sc=critScore(p),scl=scamLevel(p);
       return `<button type="button" class="nt-card" data-p="${esc(p.id)}"><span class="nt-emo">${esc(p.emoji||"🙂")}</span><span class="nt-body"><span class="nt-nm">${esc(p.nick||p.name||"이름 없음")}</span>
         <span class="nt-sub">${esc([p.app,ageOf(p),p.job,p.area].filter(Boolean).join(" · ")||"정보를 채워 보세요")}</span>
         <span class="nt-tags"><span class="tag acc">${esc(sl(p.stage||"대화 중"))}</span>${nd?`<span class="tag">만남 ${ddayLabel(dday(nd.date))}</span>`:""}${ds!=null&&ds>=3&&p.stage!=="정리됨"?`<span class="tag">${ds}일째 조용</span>`:""}${sc!=null?`<span class="tag">기준 ${sc}점</span>`:""}${scl===2?`<span class="tag warn">⚠ 주의</span>`:""}</span></span></button>`}).join("")
-      :`<div class="empty">${all.length?"이 단계에는 아무도 없어요.":"아직 쓴 시가 없어요. '새 시 쓰기'로 첫 사람을 적어 보세요. 아는 것만 채워도 돼요."}</div>`}</div></section>`;
+      :`<div class="empty">${all.length?"이 단계에는 아무도 없어요.":"아직 기록이 없어요. '새 사람'을 눌러 알게 된 사람을 적어 보세요. 아는 것만 채워도 돼요."}</div>`}</div></section>`;
   $("#nt-add").onclick=()=>{ntView={mode:"edit",id:null};renderNote()};
   $("#nt-shelf").onclick=()=>{ntShelf=!ntShelf;try{localStorage.setItem("nt-shelf",ntShelf?"1":"0")}catch{}renderNoteList()};
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ntFilter=b.dataset.f;renderNoteList()});
@@ -2954,7 +2956,7 @@ function renderNoteList(){
 /* ---------- 편집 폼 ---------- */
 let nfPhotos=[],nfRemoved=[];
 function renderPersonForm(){
-  const id=ntView.id,p=id?note.people[id]:{stage:"대화 중",matchDate:ymd(new Date()),emoji:"☕"};
+  const id=ntView.id,p=id?note.people[id]:{stage:"대화 중",matchDate:ymd(new Date()),emoji:"☕",app:"은하수다방"};
   nfPhotos=(p.photoIds||[]).map(x=>({id:x}));nfRemoved=[];
   const field=([k,l,t,o])=>{const v=p[k]??"";
     if(t==="select")return `<label class="f">${l}<select id="nf-${k}"><option value="">선택</option>${o.map(x=>`<option ${v===x?"selected":""}>${esc(x)}</option>`).join("")}${v&&!o.includes(v)?`<option selected>${esc(v)}</option>`:""}</select></label>`;
@@ -2963,7 +2965,7 @@ function renderPersonForm(){
     if(t==="cover")return `<div class="f wide"><span>${l}</span><div class="chips" id="nf-cover">${COVERS.map(c=>`<button type="button" class="chip cov" data-c="${c}" style="background:${c}" aria-label="표지 색" aria-pressed="${coverOf(p)===c}"></button>`).join("")}</div></div>`;
     if(t==="chips")return `<div class="f wide"><span>${l}</span><div class="chips" id="nf-${k}">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="${(v||[]).includes(x)}">${esc(x)}</button>`).join("")}</div></div>`;
     return `<label class="f${k==="nick"?" wide":""}">${l}<input type="${t==="num"?"number":t==="tel"?"tel":t==="date"?"date":"text"}" ${t==="num"?'inputmode="numeric"':""} id="nf-${k}" value="${esc(v)}" placeholder="${esc(o||"")}"></label>`};
-  $("#nt-main").innerHTML=`<section class="panel"><div class="monthbar"><h2>${id?"정보 수정":"새 시 쓰기"}</h2><button type="button" class="btn ghost small" id="nf-back">취소</button></div>
+  $("#nt-main").innerHTML=`<section class="panel"><div class="monthbar"><h2>${id?"정보 수정":"새 사람 추가"}</h2><button type="button" class="btn ghost small" id="nf-back">취소</button></div>
     <div class="fine" style="margin:-6px 0 12px">모든 칸은 선택이에요. 아는 것만 채우고 나중에 더해도 돼요.</div>
     <form id="nf-form" class="nf" autocomplete="off">
       <label class="f">단계<select id="nf-stage">${STAGES.map(s=>`<option value="${s}" ${p.stage===s?"selected":""}>${sl(s)}</option>`).join("")}</select></label>
@@ -2988,7 +2990,7 @@ function renderPersonForm(){
     const ids=[];for(const ph of nfPhotos){if(ph.id)ids.push(ph.id);else{try{ids.push(await savePhoto(ph.file,1200,"np"))}catch{}}}
     o.photoIds=ids;nfRemoved.forEach(x=>delPhoto(x));
     const pid=id||nid("p");if(!id)o.createdAt=new Date().toISOString();o.updatedAt=new Date().toISOString();
-    note.people[pid]=o;if(saveNote()){ntView={mode:"person",id:pid};renderNote();toast("저장했어요");if(o.stage==="만나는 중"&&prevStage!=="만나는 중")publishParty(o)}};
+    note.people[pid]=o;if(saveNote()){ntView={mode:"person",id:pid};renderNote();toast("저장했어요");if(o.stage==="연애 중"&&prevStage!=="연애 중")publishParty(o)}};
 }
 async function renderNfPhotos(){const box=$("#nf-photos");if(!box)return;box.innerHTML="";
   for(const p of nfPhotos){const u=p.blobURL||await photoURL(p.id);const t=document.createElement("button");t.type="button";t.className="thumb";t.setAttribute("aria-label","사진 빼기");
@@ -3041,10 +3043,10 @@ function renderPerson(){
   ${balanceHTML(p)}
   ${secs?`<section class="panel"><h2>알고 있는 정보</h2>${secs}</section>`:""}
   <section class="panel"><h2>정리</h2>
-    ${p.stage==="정리됨"?`<div class="kv"><span>정리한 날</span><b>${kDot(p.endDate||"")}</b></div><div class="kv"><span>편집 후기</span><b>${esc([...(p.endTags||[]),p.endNote].filter(Boolean).join(", ")||"-")}</b></div>`
+    ${p.stage==="정리됨"?`<div class="kv"><span>정리한 날</span><b>${kDot(p.endDate||"")}</b></div><div class="kv"><span>정리 이유</span><b>${esc([...(p.endTags||[]),p.endNote].filter(Boolean).join(", ")||"-")}</b></div>`
       :`<div class="chips" id="np-endtags">${END_REASONS.map(x=>`<button type="button" class="chip" data-v="${x}" aria-pressed="false">${x}</button>`).join("")}</div>
-        <input type="text" id="np-endnote" placeholder="편집 후기 한 줄 (선택)" style="margin-top:8px" aria-label="편집 후기">
-        <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="np-end">서랍에 넣기</button></div>`}
+        <input type="text" id="np-endnote" placeholder="정리 이유 한 줄 (선택)" style="margin-top:8px" aria-label="정리 이유">
+        <div class="actions" style="margin-top:8px"><button type="button" class="btn ghost" id="np-end">정리하기</button></div>`}
     <div class="actions" style="margin-top:14px" id="np-delwrap"><button type="button" class="btn danger small" id="np-del">사진·만남 기록까지 완전히 지우기</button></div>
   </section>`;
   // photos
@@ -3052,7 +3054,7 @@ function renderPerson(){
   const touch=()=>{p.updatedAt=new Date().toISOString();note.people[id]=p;return saveNote()};
   $("#np-back").onclick=()=>{ntView={mode:"list",id:null};renderNote()};
   $("#np-edit").onclick=()=>{ntView={mode:"edit",id};renderNote();window.scrollTo(0,0)};
-  $("#np-stage").onchange=()=>{const prev=p.stage;p.stage=$("#np-stage").value;if(p.stage==="정리됨"&&!p.endDate)p.endDate=ymd(new Date());if(touch()){if(p.stage==="만나는 중"&&prev!=="만나는 중")publishParty(p);else toast("단계를 바꿨어요");renderPerson()}};
+  $("#np-stage").onchange=()=>{const prev=p.stage;p.stage=$("#np-stage").value;if(p.stage==="정리됨"&&!p.endDate)p.endDate=ymd(new Date());if(touch()){if(p.stage==="연애 중"&&prev!=="연애 중")publishParty(p);else toast("단계를 바꿨어요");renderPerson()}};
   $("#np-contact").onclick=()=>{p.lastContact=ymd(new Date());if(touch()){renderPerson();toast("연락 기록했어요")}};
   $("#np-adddate").onclick=()=>openDateForm(null,id,$("#nd-formbox"));
   $("#np-memoadd").onclick=()=>{const t=$("#np-memo").value.trim();if(!t)return;p.memos=[...(p.memos||[]),{id:nid("m"),t,d:ymd(new Date())}];if(touch())renderPerson()};
@@ -3063,7 +3065,7 @@ function renderPerson(){
   document.querySelectorAll("[data-goset]").forEach(b=>b.onclick=()=>showNsub("set"));
   document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const s=new Set(p.asked||[]);s.has(b.dataset.q)?s.delete(b.dataset.q):s.add(b.dataset.q);p.asked=[...s];if(touch())renderPerson()});
   const et=$("#np-endtags");if(et){et.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true")));
-    $("#np-end").onclick=()=>{p.stage="정리됨";p.endDate=ymd(new Date());p.endTags=[...et.querySelectorAll("[aria-pressed='true']")].map(b=>b.dataset.v);p.endNote=$("#np-endnote").value.trim();if(touch()){renderPerson();toast("서랍에 고이 넣었어요. 수고했어요")}}}
+    $("#np-end").onclick=()=>{p.stage="정리됨";p.endDate=ymd(new Date());p.endTags=[...et.querySelectorAll("[aria-pressed='true']")].map(b=>b.dataset.v);p.endNote=$("#np-endnote").value.trim();if(touch()){renderPerson();toast("정리했어요. 수고했어요")}}}
   $("#np-del").onclick=()=>{$("#np-delwrap").innerHTML=`<div class="confirm" style="justify-content:flex-start">${esc(pName(p))}의 모든 정보·사진·만남 기록을 지울까요? 되돌릴 수 없어요.<button type="button" class="btn danger small" id="np-delY">지우기</button><button type="button" class="btn ghost small" id="np-delN">취소</button></div>`;
     $("#np-delN").onclick=renderPerson;$("#np-delY").onclick=()=>{(p.photoIds||[]).forEach(x=>delPhoto(x));dList(id).forEach(d=>delete note.dates[d.id]);delete note.people[id];if(saveNote()){ntView={mode:"list",id:null};renderNote();toast("완전히 지웠어요")}}};
   renderPersonDates(id);
@@ -3094,7 +3096,7 @@ function openDateForm(did,pid,host){
     <div class="crit"><span>또 보고 싶다</span>${stars("again",d.again)}</div>
     <div><h3>만난 뒤 기분</h3><div class="chips" id="nd-moods">${MOODS.map(m=>`<button type="button" class="chip" data-v="${m}" aria-pressed="${(d.moods||[]).includes(m)}">${m}</button>`).join("")}</div></div>
     <label class="f">메모<textarea id="nd-memo" placeholder="대화 내용, 좋았던 점, 아쉬웠던 점">${esc(d.memo||"")}</textarea></label>
-    <label class="f">오늘의 한 줄 시<input type="text" id="nd-poem" value="${esc(d.poem||"")}" placeholder="예: 비 오는 성수, 우산 하나에 두 사람"></label>
+    <label class="f">오늘의 한 줄 일기<input type="text" id="nd-poem" value="${esc(d.poem||"")}" placeholder="예: 대화가 끊기지 않았던 날, 웃음 코드가 같다"></label>
     <label class="f">다음 약속<input type="text" id="nd-next" value="${esc(d.nextPlan||"")}" placeholder="예: 다음 주 토요일 전시회"></label>
     <div class="actions"><button type="submit" class="btn">저장</button><button type="button" class="btn ghost" id="nd-cancel">취소</button>${did?`<button type="button" class="btn danger small" id="nd-del">이 기록 삭제</button>`:""}</div></form>`;
   const sv={vibe:d.vibe||0,again:d.again||0};
@@ -3132,19 +3134,19 @@ function renderNoteLook(){const ps=pList(),box=$("#nt-look");
   const cmpPs=[...ntCompare].map(id=>({id,...note.people[id]})).filter(p=>p.stage!==undefined);
   const rows=[["단계",p=>sl(p.stage)],["나이",ageOf],["직업",p=>p.job],["사는 동네",p=>p.area],["키",p=>p.height?p.height+"cm":""],["흡연",p=>p.smoke],["음주",p=>p.drink],["종교",p=>p.religion],["결혼 생각",p=>p.marriage],["자녀 계획",p=>p.kids],["기준 점수",p=>critScore(p)??""],["또 보고 싶다",p=>lastAgain(p.id)?"★".repeat(lastAgain(p.id)):""],["만남 횟수",p=>dList(p.id).filter(d=>d.date<=ymd(new Date())).length+"번"],["그린 / 레드",p=>`${((p.flags||{}).green||[]).length} / ${((p.flags||{}).red||[]).length}`],["마지막 연락",p=>daysSince(p.lastContact)==null?"":daysSince(p.lastContact)+"일 전"]];
   // 앱별
-  const apps={};ps.forEach(p=>{const a=p.app||"미정";const o=apps[a]||(apps[a]={n:0,met:0,good:0,end:0});o.n++;if(dList(p.id).some(d=>d.date<=ymd(new Date())))o.met++;if(["만나는 중","썸"].includes(p.stage))o.good++;if(p.stage==="정리됨")o.end++});
+  const apps={};ps.forEach(p=>{const a=p.app||"미정";const o=apps[a]||(apps[a]={n:0,met:0,good:0,end:0});o.n++;if(dList(p.id).some(d=>d.date<=ymd(new Date())))o.met++;if(["만나는 중","썸","연애 중"].includes(p.stage))o.good++;if(p.stage==="정리됨")o.end++});
   // 정리 이유
   const ended=ps.filter(p=>p.stage==="정리됨");const rc={};ended.forEach(p=>(p.endTags||[]).forEach(t=>rc[t]=(rc[t]||0)+1));const topR=Object.entries(rc).sort((a,b)=>b[1]-a[1]);
   // 기분·두통
   let ml="";if(note.settings.moodLink){const hd=new Set(entries.map(e=>e.date));const past=dList().filter(d=>d.date<=ymd(new Date()));
     const hit=past.filter(d=>hd.has(d.date)||hd.has(dAdd(d.date,1))).length;const tired=past.filter(d=>(d.moods||[]).includes("피곤함")||(d.moods||[]).includes("어색함"));const tHit=tired.filter(d=>hd.has(d.date)||hd.has(dAdd(d.date,1))).length;
     ml=`<section class="panel"><h2>만남과 두통</h2>${past.length?`<div class="kv"><span>만남 당일·다음 날 두통</span><b>${hit} / ${past.length}번</b></div>${tired.length?`<div class="kv"><span>피곤하거나 어색했던 만남 뒤</span><b>${tHit} / ${tired.length}번</b></div>`:""}<div class="fine">긴장이나 늦은 귀가가 두통으로 이어지는지 보는 참고용이에요.</div>`:`<div class="empty">지난 만남 기록이 쌓이면 보여 줘요.</div>`}</section>`}
-  box.innerHTML=yearReport()+`<section class="panel"><h2>시집 펼쳐 보기</h2><div id="pm-box">${poemReader()}</div></section><section class="panel"><h2>비교하기</h2><div class="fine" style="margin:-6px 0 10px">최대 3명까지 골라 나란히 볼 수 있어요.</div>
+  box.innerHTML=yearReport()+`<section class="panel"><h2>한 줄 일기 모아 보기</h2><div id="pm-box">${poemReader()}</div></section><section class="panel"><h2>비교하기</h2><div class="fine" style="margin:-6px 0 10px">최대 3명까지 골라 나란히 볼 수 있어요.</div>
     <div class="chips">${act.map(p=>`<button type="button" class="chip" data-cmp="${esc(p.id)}" aria-pressed="${ntCompare.has(p.id)}">${esc(pName(p))}</button>`).join("")||'<span class="empty">진행 중인 사람이 없어요.</span>'}</div>
     ${cmpPs.length?`<div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th></th>${cmpPs.map(p=>`<th>${esc(pName(p))}</th>`).join("")}</tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${cmpPs.map(p=>`<td>${esc(String(f(p)||"–"))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}</section>
-   <section class="panel"><h2>앱별 성적표</h2>${Object.keys(apps).length?`<div class="tbl-wrap"><table><thead><tr><th>앱</th><th>사람</th><th>만남</th><th>진행 중</th><th>정리</th></tr></thead><tbody>${Object.entries(apps).sort((a,b)=>b[1].n-a[1].n).map(([a,o])=>`<tr><td>${esc(a)}</td><td>${o.n}</td><td>${o.met}</td><td>${o.good}</td><td>${o.end}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">기록이 쌓이면 어느 앱이 실제 만남으로 잘 이어지는지 보여 줘요.</div>`}</section>
-   <section class="panel"><h2>${NT.ended}</h2>${ended.length?`${topR.length?`<h3>자주 나온 편집 후기</h3>${topR.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${v}번</b></div>`).join("")}`:""}
-     <h3 style="margin-top:12px">서랍 속 원고</h3>${ended.map(p=>`<button type="button" class="nt-card small drawer" data-p="${esc(p.id)}"><span class="nt-emo">${esc(p.emoji||"🙂")}</span><span class="nt-body"><span class="nt-nm">${esc(p.nick||p.name)}</span><span class="nt-sub">${esc([kDot(p.endDate||""),...(p.endTags||[]),p.endNote].filter(Boolean).join(" · "))}</span></span></button>`).join("")}`
+   <section class="panel"><h2>앱별 성적표</h2>${Object.keys(apps).length?`<div class="tbl-wrap"><table><thead><tr><th>앱</th><th>사람</th><th>만남</th><th>썸·연애</th><th>정리</th></tr></thead><tbody>${Object.entries(apps).sort((a,b)=>b[1].n-a[1].n).map(([a,o])=>`<tr><td>${esc(a)}</td><td>${o.n}</td><td>${o.met}</td><td>${o.good}</td><td>${o.end}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">기록이 쌓이면 어느 앱이 실제 만남으로 잘 이어지는지 보여 줘요.</div>`}</section>
+   <section class="panel"><h2>${NT.ended}</h2>${ended.length?`${topR.length?`<h3>자주 나온 정리 이유</h3>${topR.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${v}번</b></div>`).join("")}`:""}
+     <h3 style="margin-top:12px">목록</h3>${ended.map(p=>`<button type="button" class="nt-card small drawer" data-p="${esc(p.id)}"><span class="nt-emo">${esc(p.emoji||"🙂")}</span><span class="nt-body"><span class="nt-nm">${esc(p.nick||p.name)}</span><span class="nt-sub">${esc([kDot(p.endDate||""),...(p.endTags||[]),p.endNote].filter(Boolean).join(" · "))}</span></span></button>`).join("")}`
      :`<div class="empty">정리할 때 이유를 남기면 나와 잘 맞지 않는 패턴이 보여요.</div>`}</section>${ml}`;
   bindPoem();
   box.querySelectorAll("[data-cmp]").forEach(b=>b.onclick=()=>{const id=b.dataset.cmp;if(ntCompare.has(id))ntCompare.delete(id);else{if(ntCompare.size>=3){toast("3명까지 고를 수 있어요");return}ntCompare.add(id)}renderNoteLook()});
