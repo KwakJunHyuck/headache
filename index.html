@@ -507,6 +507,36 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stamps span.on{border:2px solid var(--accent);background:var(--accent-soft);transform:rotate(-8deg)}
 .nt-card.drawer{background:linear-gradient(var(--soft),var(--soft)) padding-box;border-left:4px solid var(--line);padding-left:10px;border-radius:0}
 @media (prefers-reduced-motion:reduce){.qcard.flip{animation:none}}
+
+.np-strip{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.np-ph{flex:none;width:96px;height:120px;border-radius:16px;border:none;padding:0;overflow:hidden;background:var(--soft);cursor:pointer;position:relative}
+.np-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.np-ph.main{box-shadow:0 0 0 3px var(--accent)}
+.np-ph .mk{position:absolute;left:6px;top:6px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px}
+.np-ph.add{border:1.5px dashed var(--line);background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.np-ph.add span{font-size:26px}.np-ph.add small{font-size:11px}
+.nt-emo img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.nt-emo.hasph{position:relative;background:none}
+.nt-emo.hasph em{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:17px;line-height:1;background:var(--card);border-radius:999px;padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.gal{position:fixed;inset:0;z-index:55;background:rgba(12,8,10,.94);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 12px calc(env(safe-area-inset-bottom,0px) + 70px)}
+.gal img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.gal-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+.gal-top .btn{background:rgba(255,255,255,.18);color:#fff}
+.gal-bot{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:16px;right:16px;display:flex;justify-content:center;gap:8px}
+.gal-bot .btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:none;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:30px;cursor:pointer}
+.gal-nav.prev{left:max(8px,env(safe-area-inset-left,0px))}.gal-nav.next{right:max(8px,env(safe-area-inset-right,0px))}
+
+.emo-pick{display:grid;gap:10px;margin-top:6px}
+#np-emopick{margin-top:12px;padding:12px;border-radius:16px;background:var(--soft)}
+.emo-gt{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.emo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.emo-c{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:1.5px solid transparent;background:var(--card);cursor:pointer;color:var(--ink)}
+.emo-c b{font-size:22px;font-weight:400;line-height:1.2}.emo-c small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.emo-c[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.emo-own{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.emo-own input{width:110px;font-size:18px}
+button.np-emo{border:none;cursor:pointer;position:relative;color:inherit;font-family:inherit}
+.np-emo i{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;background:var(--card);color:var(--muted);padding:1px 6px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.12);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1070,6 +1100,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="modal center" id="eggModal" hidden role="dialog" aria-modal="true" aria-labelledby="eggTitle"><div class="sheet egg"><div id="eggArt"></div><h2 id="eggTitle"></h2><div class="fine" id="eggSub" style="margin:0 0 14px"></div><button type="button" class="btn block" id="eggClose">고마워요 🐾</button></div></div>
 <div class="modal center" id="gameModal" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="sheet game"><div class="monthbar"><h2 id="gTitle"></h2><button type="button" class="btn ghost small" id="gClose">닫기</button></div><div id="gBody"></div></div></div>
 <div class="updbar" id="updBar" hidden role="status"><span>새 버전이 나왔어요</span><button type="button" class="btn small" id="updGo">새로고침</button><button type="button" class="btn ghost small" id="updX" aria-label="닫기">✕</button></div>
+<div class="gal" id="gal" hidden role="dialog" aria-modal="true" aria-label="사진 보기"><div class="gal-top"><span id="galCnt"></span><button type="button" class="btn small" id="galClose">닫기</button></div>
+  <img id="galImg" alt=""><button type="button" class="gal-nav prev" id="galPrev" aria-label="이전 사진">‹</button><button type="button" class="gal-nav next" id="galNext" aria-label="다음 사진">›</button>
+  <div class="gal-bot"><button type="button" class="btn small ghost" id="galMain"></button><button type="button" class="btn small danger" id="galDel">삭제</button></div></div>
 <div class="viewer" id="viewer" hidden><img id="viewerImg" alt=""><button class="btn small close" type="button" id="viewerClose">닫기</button></div>
 <datalist id="doseList"><option value="1정"><option value="0.5정"><option value="2정"></datalist>
 
@@ -1078,7 +1111,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ▼ Firebase 설정: 콘솔에서 복사한 firebaseConfig 값을 null 대신 붙여 넣으세요. null이면 동기화 없이 이 기기에만 저장합니다. */
-const APP_VERSION = "2026.12.03-3";
+const APP_VERSION = "2026.12.03-4";
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAdpDPCS0AqXbDzkpWAdPj5Pb8rj7kJTu0",
   authDomain: "juhee-note.firebaseapp.com",
@@ -2781,7 +2814,18 @@ const NT={title:"주희 시집 프로젝트",sub:"알아가는 사람들 기록"
 const STAGE_LABEL={"연락처 교환":"번호 교환","만나는 중":"몇 번 만나는 중","정리됨":"정리함"};
 const sl=s=>STAGE_LABEL[s]||s;
 const APPS=["은하수다방","위피","글램","골드스푼","다이아매치","스카이피플","틴더","정오의데이트","아만다","결정사","지인 소개","기타"];
-const EMOJIS=["☕","🍷","🎸","📚","🏃","🐶","🍜","🎮","✈️","💼","🌿","🍀","🌙","🍓","🐻","🌊"];
+const EMO_GROUPS=[
+ ["느낌",[["😊","다정"],["😎","쿨함"],["🤓","똑똑"],["😂","웃김"],["🥰","설렘"],["🧸","순둥"],["😏","능글"],["🤔","애매"],["😐","무난"],["😴","노잼"]]],
+ ["○○상",[["🐶","강아지상"],["🐱","고양이상"],["🦊","여우상"],["🐻","곰상"],["🐰","토끼상"],["🐺","늑대상"],["🦖","공룡상"],["🐹","햄스터상"]]],
+ ["특징",[["💼","직장인"],["💻","개발"],["🩺","의료"],["🎨","예술"],["🏋️","운동"],["⚽","축구"],["🎸","음악"],["✈️","여행"],["☕","카페"],["🍷","술"],["📚","책"],["🎮","게임"],["🍜","맛집"],["🐾","반려"]]],
+ ["신호",[["🔥","불타는 중"],["💘","찐호감"],["⭐","기대주"],["🧊","미지근"],["❓","물음표"],["🚩","레드플래그"]]]];
+const EMOJIS=EMO_GROUPS.flatMap(g=>g[1].map(x=>x[0]));
+function emoPickHTML(cur,pre){cur=cur||"🙂";const known=EMOJIS.includes(cur);
+  return EMO_GROUPS.map(([g,list])=>`<div class="emo-g"><div class="emo-gt">${g}</div><div class="emo-grid">${list.map(([e,l])=>`<button type="button" class="emo-c" data-e="${e}" aria-pressed="${cur===e}"><b>${e}</b><small>${l}</small></button>`).join("")}</div></div>`).join("")
+   +`<label class="emo-own">직접 입력<input id="${pre}-own" maxlength="4" placeholder="아무 이모지" value="${known?"":esc(cur)}"></label>`}
+function bindEmoPick(box,pre,onPick){box.querySelectorAll(".emo-c").forEach(b=>b.onclick=()=>{box.querySelectorAll(".emo-c").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$(`#${pre}-own`).value="";onPick&&onPick(b.dataset.e)});
+  const own=$(`#${pre}-own`);own.oninput=()=>{if(own.value.trim()){box.querySelectorAll(".emo-c").forEach(x=>x.setAttribute("aria-pressed","false"))}};own.onchange=()=>{const v=own.value.trim();if(v&&onPick)onPick(v)}}
+function emoPicked(box,pre){const v=$(`#${pre}-own`).value.trim();if(v)return v;const b=box.querySelector(".emo-c[aria-pressed='true']");return b?b.dataset.e:"🙂"}
 const GREEN=["약속 잘 지킴","답장 성실","배려 깊음","대화가 편함","잘 들어 줌","유머 코드 맞음","자기 일 열심","가족·친구와 사이 좋음","매너 좋음"];
 const RED=["말 바꿈","약속 자주 미룸","무례한 농담","전 연인 험담","술 강요","질투·집착","대답 회피","연락 들쭉날쭉","선 넘는 스킨십·발언"];
 const SCAM=["투자·코인 이야기","돈 빌려 달라고 함","다른 메신저로 옮기자고 함","영상통화를 피함","해외·출장 핑계로 만남 미룸","사진이 화보처럼 완벽함","만나기 전에 사랑 고백"];
@@ -2927,6 +2971,29 @@ function bindBalanceSet(){const s=note.settings;const touch=()=>{s.updatedAt=new
   document.querySelectorAll("[data-bdel]").forEach(b=>b.onclick=()=>{s.balance=s.balance.filter(x=>x.id!==b.dataset.bdel);touch()});
   const a=$("#bl-add");if(a)a.onclick=()=>{const x=$("#bl-a").value.trim(),y=$("#bl-b").value.trim();if(!x||!y){toast("두 보기를 모두 적어 주세요");return}s.balance.push({id:nid("b"),a:x,b:y});touch()}}
 
+
+/* ---------- 노트 사진 갤러리 ---------- */
+const NP_MAX=12;
+async function renderNpPhotos(p,pid){const box=$("#np-ph");if(!box)return;box.innerHTML="";const ids=p.photoIds||[],main=p.mainPhoto&&ids.includes(p.mainPhoto)?p.mainPhoto:ids[0];
+  for(let i=0;i<ids.length;i++){const u=await photoURL(ids[i]);const t=document.createElement("button");t.type="button";t.className="np-ph"+(ids[i]===main?" main":"");t.setAttribute("aria-label",`사진 ${i+1} 크게 보기`);
+    t.innerHTML=(u?`<img src="${u}" alt="">`:"")+(ids[i]===main?`<span class="mk">대표</span>`:"");t.onclick=()=>openGallery(pid,i);box.appendChild(t)}
+  if(ids.length<NP_MAX){const a=document.createElement("button");a.type="button";a.className="np-ph add";a.innerHTML=`<span>＋</span><small>사진 ${ids.length}/${NP_MAX}</small>`;a.onclick=()=>$("#np-ph-in").click();box.appendChild(a)}}
+let gal={pid:null,idx:0,del:false};
+async function openGallery(pid,idx){gal={pid,idx,del:false};$("#gal").hidden=false;await drawGal()}
+function closeGal(){$("#gal").hidden=true;$("#galImg").removeAttribute("src");if(ntView.mode==="person")renderNpPhotos(note.people[ntView.id],ntView.id)}
+async function drawGal(){const p=note.people[gal.pid];const ids=(p&&p.photoIds)||[];if(!ids.length){closeGal();return}
+  gal.idx=(gal.idx+ids.length)%ids.length;gal.del=false;const u=await photoURL(ids[gal.idx]);$("#galImg").src=u||"";
+  $("#galCnt").textContent=`${gal.idx+1} / ${ids.length}`;const isMain=(p.mainPhoto&&ids.includes(p.mainPhoto)?p.mainPhoto:ids[0])===ids[gal.idx];
+  $("#galMain").textContent=isMain?"★ 대표 사진":"대표 사진으로";$("#galMain").disabled=isMain;$("#galDel").textContent="삭제";
+  $("#galPrev").hidden=$("#galNext").hidden=ids.length<2}
+$("#galPrev").onclick=()=>{gal.idx--;drawGal()};$("#galNext").onclick=()=>{gal.idx++;drawGal()};$("#galClose").onclick=closeGal;
+$("#galMain").onclick=()=>{const p=note.people[gal.pid];p.mainPhoto=p.photoIds[gal.idx];p.updatedAt=new Date().toISOString();if(saveNote()){drawGal();toast("대표 사진으로 정했어요")}};
+$("#galDel").onclick=()=>{if(!gal.del){gal.del=true;$("#galDel").textContent="한 번 더 누르면 삭제";return}
+  const p=note.people[gal.pid];const id=p.photoIds[gal.idx];p.photoIds=p.photoIds.filter(x=>x!==id);if(p.mainPhoto===id)delete p.mainPhoto;p.updatedAt=new Date().toISOString();
+  if(saveNote()){delPhoto(id);toast("사진을 지웠어요");drawGal()}};
+{let sx=null;const g=$("#gal");g.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});g.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45){gal.idx+=dx<0?1:-1;drawGal()}});
+ document.addEventListener("keydown",e=>{if($("#gal").hidden)return;if(e.key==="ArrowLeft"){gal.idx--;drawGal()}if(e.key==="ArrowRight"){gal.idx++;drawGal()}if(e.key==="Escape")closeGal()})}
+
 /* ---------- 화면 상태 ---------- */
 let ntView={mode:"list",id:null},ntFilter="진행 중",ntCompare=new Set();
 const NSUBS=["list","plan","look","set"];
@@ -2943,7 +3010,8 @@ function renderNoteList(){
   box.innerHTML=fortuneCard()+`<section class="panel"><div class="monthbar"><h2>${NT.list}</h2><div class="actions"><button type="button" class="btn ghost small" id="nt-shelf" aria-pressed="${ntShelf}">${ntShelf?"목록으로":"한눈에 보기"}</button><button type="button" class="btn small" id="nt-add">${NT.add}</button></div></div>
     <div class="chips nt-filter">${filters.map(f=>`<button type="button" class="chip" data-f="${f}" aria-pressed="${ntFilter===f}">${sl(f)}${f!=="전체"&&f!=="진행 중"?` ${all.filter(p=>p.stage===f).length||""}`:""}</button>`).join("")}</div>
     <div class="nt-list">${ps.length&&ntShelf?shelfHTML(ps):ps.length?ps.map(p=>{const nd=nextDate(p.id),ds=daysSince(p.lastContact),sc=critScore(p),scl=scamLevel(p);
-      return `<button type="button" class="nt-card" data-p="${esc(p.id)}"><span class="nt-emo">${esc(p.emoji||"🙂")}</span><span class="nt-body"><span class="nt-nm">${esc(p.nick||p.name||"이름 없음")}</span>
+      const mp=p.mainPhoto&&(p.photoIds||[]).includes(p.mainPhoto)?p.mainPhoto:(p.photoIds||[])[0];
+      return `<button type="button" class="nt-card" data-p="${esc(p.id)}"><span class="nt-emo"${mp?` data-thumb="${esc(mp)}"`:""}>${esc(p.emoji||"🙂")}</span><span class="nt-body"><span class="nt-nm">${esc(p.nick||p.name||"이름 없음")}</span>
         <span class="nt-sub">${esc([p.app,ageOf(p),p.job,p.area].filter(Boolean).join(" · ")||"정보를 채워 보세요")}</span>
         <span class="nt-tags"><span class="tag acc">${esc(sl(p.stage||"대화 중"))}</span>${nd?`<span class="tag">만남 ${ddayLabel(dday(nd.date))}</span>`:""}${ds!=null&&ds>=3&&p.stage!=="정리됨"?`<span class="tag">${ds}일째 조용</span>`:""}${sc!=null?`<span class="tag">기준 ${sc}점</span>`:""}${scl===2?`<span class="tag warn">⚠ 주의</span>`:""}</span></span></button>`}).join("")
       :`<div class="empty">${all.length?"이 단계에는 아무도 없어요.":"아직 기록이 없어요. '새 사람'을 눌러 알게 된 사람을 적어 보세요. 아는 것만 채워도 돼요."}</div>`}</div></section>`;
@@ -2951,17 +3019,18 @@ function renderNoteList(){
   $("#nt-shelf").onclick=()=>{ntShelf=!ntShelf;try{localStorage.setItem("nt-shelf",ntShelf?"1":"0")}catch{}renderNoteList()};
   box.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ntFilter=b.dataset.f;renderNoteList()});
   box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ntView={mode:"person",id:b.dataset.p};renderNote();window.scrollTo(0,0)});
+  box.querySelectorAll("[data-thumb]").forEach(async el=>{const u=await photoURL(el.dataset.thumb);if(u){const e=el.textContent;el.innerHTML=`<img src="${u}" alt=""><em>${esc(e)}</em>`;el.classList.add("hasph")}});
 }
 
 /* ---------- 편집 폼 ---------- */
 let nfPhotos=[],nfRemoved=[];
 function renderPersonForm(){
-  const id=ntView.id,p=id?note.people[id]:{stage:"대화 중",matchDate:ymd(new Date()),emoji:"☕",app:"은하수다방"};
+  const id=ntView.id,p=id?note.people[id]:{stage:"대화 중",matchDate:ymd(new Date()),emoji:"🙂",app:"은하수다방"};
   nfPhotos=(p.photoIds||[]).map(x=>({id:x}));nfRemoved=[];
   const field=([k,l,t,o])=>{const v=p[k]??"";
     if(t==="select")return `<label class="f">${l}<select id="nf-${k}"><option value="">선택</option>${o.map(x=>`<option ${v===x?"selected":""}>${esc(x)}</option>`).join("")}${v&&!o.includes(v)?`<option selected>${esc(v)}</option>`:""}</select></label>`;
     if(t==="textarea")return `<label class="f wide">${l}<textarea id="nf-${k}" placeholder="${esc(o||"")}">${esc(v)}</textarea></label>`;
-    if(t==="emoji")return `<div class="f wide"><span>${l}</span><div class="chips" id="nf-emoji">${EMOJIS.map(e=>`<button type="button" class="chip emo" data-e="${e}" aria-pressed="${(p.emoji||"☕")===e}">${e}</button>`).join("")}</div></div>`;
+    if(t==="emoji")return `<div class="f wide"><span>${l} <small class="muted">— 이 사람 하면 떠오르는 걸로</small></span><div class="emo-pick" id="nf-emoji">${emoPickHTML(p.emoji,"nfe")}</div></div>`;
     if(t==="cover")return `<div class="f wide"><span>${l}</span><div class="chips" id="nf-cover">${COVERS.map(c=>`<button type="button" class="chip cov" data-c="${c}" style="background:${c}" aria-label="표지 색" aria-pressed="${coverOf(p)===c}"></button>`).join("")}</div></div>`;
     if(t==="chips")return `<div class="f wide"><span>${l}</span><div class="chips" id="nf-${k}">${o.map(x=>`<button type="button" class="chip" data-v="${esc(x)}" aria-pressed="${(v||[]).includes(x)}">${esc(x)}</button>`).join("")}</div></div>`;
     return `<label class="f${k==="nick"?" wide":""}">${l}<input type="${t==="num"?"number":t==="tel"?"tel":t==="date"?"date":"text"}" ${t==="num"?'inputmode="numeric"':""} id="nf-${k}" value="${esc(v)}" placeholder="${esc(o||"")}"></label>`};
@@ -2970,19 +3039,19 @@ function renderPersonForm(){
     <form id="nf-form" class="nf" autocomplete="off">
       <label class="f">단계<select id="nf-stage">${STAGES.map(s=>`<option value="${s}" ${p.stage===s?"selected":""}>${sl(s)}</option>`).join("")}</select></label>
       ${NF.map(([sec,fs],i)=>`<details class="nf-sec" ${i<2?"open":""}><summary>${sec}</summary><div class="nf-grid">${fs.map(field).join("")}</div></details>`).join("")}
-      <details class="nf-sec"><summary>사진 (최대 3장)</summary><div class="thumbs" id="nf-photos" style="margin-top:10px"></div><input type="file" id="nf-photo-in" accept="image/*" multiple hidden></details>
+      <details class="nf-sec"><summary>사진 (최대 12장)</summary><div class="thumbs" id="nf-photos" style="margin-top:10px"></div><input type="file" id="nf-photo-in" accept="image/*" multiple hidden></details>
       <div class="actions"><button type="submit" class="btn block">저장</button></div>
     </form></section>`;
   $("#nf-back").onclick=()=>{ntView=id?{mode:"person",id}:{mode:"list",id:null};renderNote()};
-  $("#nf-emoji").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>$("#nf-emoji").querySelectorAll("[data-e]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))));
+  bindEmoPick($("#nf-emoji"),"nfe");
   $("#nf-cover").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>$("#nf-cover").querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))));
   document.querySelectorAll("#nf-verify [data-v]").forEach(b=>b.onclick=()=>b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true")));
   renderNfPhotos();
-  $("#nf-photo-in").onchange=ev=>{[...ev.target.files].slice(0,3-nfPhotos.length).forEach(f=>nfPhotos.push({file:f,blobURL:URL.createObjectURL(f)}));ev.target.value="";renderNfPhotos()};
+  $("#nf-photo-in").onchange=ev=>{[...ev.target.files].slice(0,NP_MAX-nfPhotos.length).forEach(f=>nfPhotos.push({file:f,blobURL:URL.createObjectURL(f)}));ev.target.value="";renderNfPhotos()};
   $("#nf-form").onsubmit=async ev=>{ev.preventDefault();
     const o={...(id?note.people[id]:{})};o.stage=$("#nf-stage").value;
     const prevStage=id?note.people[id].stage:"";
-    NF.forEach(([,fs])=>fs.forEach(([k,,t])=>{if(t==="emoji"){const b=$("#nf-emoji [aria-pressed='true']");o.emoji=b?b.dataset.e:"🙂";return}
+    NF.forEach(([,fs])=>fs.forEach(([k,,t])=>{if(t==="emoji"){o.emoji=emoPicked($("#nf-emoji"),"nfe");return}
       if(t==="cover"){const b=$("#nf-cover [aria-pressed='true']");if(b)o.cover=b.dataset.c;return}
       if(t==="chips"){o[k]=[...document.querySelectorAll(`#nf-${k} [aria-pressed='true']`)].map(b=>b.dataset.v);return}
       const v=$("#nf-"+k).value.trim();if(v)o[k]=v;else delete o[k]}));
@@ -2995,7 +3064,7 @@ function renderPersonForm(){
 async function renderNfPhotos(){const box=$("#nf-photos");if(!box)return;box.innerHTML="";
   for(const p of nfPhotos){const u=p.blobURL||await photoURL(p.id);const t=document.createElement("button");t.type="button";t.className="thumb";t.setAttribute("aria-label","사진 빼기");
     t.innerHTML=`${u?`<img src="${u}" alt="">`:""}<span class="x" aria-hidden="true">✕</span>`;t.onclick=()=>{nfPhotos=nfPhotos.filter(x=>x!==p);if(p.id)nfRemoved.push(p.id);renderNfPhotos()};box.appendChild(t)}
-  if(nfPhotos.length<3){const a=document.createElement("button");a.type="button";a.className="addph";a.textContent="＋";a.setAttribute("aria-label","사진 추가");a.onclick=()=>$("#nf-photo-in").click();box.appendChild(a)}}
+  if(nfPhotos.length<NP_MAX){const a=document.createElement("button");a.type="button";a.className="addph";a.textContent="＋";a.setAttribute("aria-label","사진 추가");a.onclick=()=>$("#nf-photo-in").click();box.appendChild(a)}}
 
 /* ---------- 사람 상세 ---------- */
 function renderPerson(){
@@ -3008,8 +3077,9 @@ function renderPerson(){
   $("#nt-main").innerHTML=`
   <section class="panel">
     <div class="monthbar"><button type="button" class="btn ghost small" id="np-back">‹ 목록</button><div class="actions"><button type="button" class="btn ghost small" id="np-edit">정보 수정</button></div></div>
-    <div class="np-head"><span class="np-emo" style="box-shadow:inset 0 -6px 0 ${coverOf(p)}">${esc(p.emoji||"🙂")}</span><div style="min-width:0"><div class="np-nm">${esc(p.nick||p.name)}</div><div class="sub">${esc([p.nick&&p.name?p.name:"",p.app,ageOf(p),p.job].filter(Boolean).join(" · "))}</div></div></div>
-    <div class="thumbs" id="np-ph" style="margin-top:10px"></div>
+    <div class="np-head"><button type="button" class="np-emo" id="np-emo" aria-label="이모지 바꾸기" style="box-shadow:inset 0 -6px 0 ${coverOf(p)}">${esc(p.emoji||"🙂")}<i>바꾸기</i></button><div style="min-width:0"><div class="np-nm">${esc(p.nick||p.name)}</div><div class="sub">${esc([p.nick&&p.name?p.name:"",p.app,ageOf(p),p.job].filter(Boolean).join(" · "))}</div></div></div>
+    <div class="emo-pick" id="np-emopick" hidden></div>
+    <div class="np-strip" id="np-ph"></div><input type="file" id="np-ph-in" accept="image/*" multiple hidden>
     <label class="f" style="margin-top:12px">단계<select id="np-stage">${STAGES.map(s=>`<option value="${s}" ${p.stage===s?"selected":""}>${sl(s)}</option>`).join("")}</select></label>
     <div class="mr-grid" style="margin-top:12px">
       <div class="stat"><div class="v">${ds==null?"–":ds===0?"오늘":ds+"일"}</div><div class="k">마지막 연락</div></div>
@@ -3050,7 +3120,12 @@ function renderPerson(){
     <div class="actions" style="margin-top:14px" id="np-delwrap"><button type="button" class="btn danger small" id="np-del">사진·만남 기록까지 완전히 지우기</button></div>
   </section>`;
   // photos
-  (async()=>{const box=$("#np-ph");for(const ph of p.photoIds||[]){const u=await photoURL(ph);if(!u)continue;const t=document.createElement("button");t.type="button";t.className="thumb";t.innerHTML=`<img src="${u}" alt="">`;t.onclick=()=>openViewer(u);box.appendChild(t)}})();
+  renderNpPhotos(p,id);
+  $("#np-emo").onclick=()=>{const bx=$("#np-emopick");if(!bx.hidden){bx.hidden=true;return}bx.innerHTML=emoPickHTML(p.emoji,"npe")+`<div class="sub" style="margin-top:6px">고르면 바로 바뀌어요</div>`;bx.hidden=false;
+    bindEmoPick(bx,"npe",e=>{p.emoji=e;p.updatedAt=new Date().toISOString();note.people[id]=p;if(saveNote()){$("#np-emo").firstChild.textContent=e;bx.hidden=true;toast(`${e} 로 바꿨어요`)}})};
+  $("#np-ph-in").onchange=async ev=>{const fs=[...ev.target.files].slice(0,NP_MAX-(p.photoIds||[]).length);ev.target.value="";if(!fs.length){toast(`사진은 ${NP_MAX}장까지 넣을 수 있어요`);return}
+    toast("사진을 저장하는 중…");const ids=[...(p.photoIds||[])];for(const f of fs){try{ids.push(await savePhoto(f,1400,"np"))}catch{}}
+    p.photoIds=ids;p.updatedAt=new Date().toISOString();note.people[id]=p;if(saveNote()){renderNpPhotos(p,id);toast(`사진 ${fs.length}장을 추가했어요`)}};
   const touch=()=>{p.updatedAt=new Date().toISOString();note.people[id]=p;return saveNote()};
   $("#np-back").onclick=()=>{ntView={mode:"list",id:null};renderNote()};
   $("#np-edit").onclick=()=>{ntView={mode:"edit",id};renderNote();window.scrollTo(0,0)};
